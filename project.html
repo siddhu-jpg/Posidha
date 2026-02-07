@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Posidha Learning | E-Learning Portal</title>
+
+    <!-- External Libraries -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --dark: #0f172a;
+            --accent: #38bdf8;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: var(--dark);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .navbar-brand {
+            color: var(--accent) !important;
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+
+        /* Auth */
+        .auth-container {
+            min-height: 90vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .auth-links a {
+            color: var(--primary);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Dashboard */
+        .hero {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            text-align: center;
+            padding: 50px 0;
+        }
+
+        .course-card {
+            background: white;
+            text-align: center;
+            border-radius: 15px;
+            padding: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: 0.3s;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            border-bottom: 4px solid var(--primary);
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            background: #000;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .notes-container {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            border-top: 5px solid var(--primary);
+            display: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Accordion styling for realistic notes */
+        .accordion-button {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        .accordion-button:not(.collapsed) {
+            background-color: var(--accent);
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #notesContainer,
+            #notesContainer * {
+                visibility: visible;
+            }
+
+            #notesContainer {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand"><i class="fas fa-graduation-cap me-2"></i>POSIDHA LEARNING</a>
+            <div id="navUser" class="text-white hidden">
+                <span id="userNameDisplay" class="me-3 fw-bold"></span>
+                <button class="btn btn-sm btn-outline-light" onclick="logoutUser()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Auth Panel -->
+    <div id="authPanel" class="container auth-container">
+
+        <!-- Login -->
+        <div id="loginBox" class="glass-card">
+            <h3 class="fw-bold text-center mb-4">Student Login</h3>
+            <input type="email" id="loginEmail" class="form-control mb-3" placeholder="Email">
+            <input type="password" id="loginPassword" class="form-control mb-3" placeholder="Password">
+            <button class="btn btn-primary w-100 fw-bold" onclick="loginUser()">Login</button>
+            <div class="auth-links mt-3">
+                <a onclick="switchAuth('forgotBox')">Forgot Password?</a><br>
+                <span class="text-muted">New user?</span>
+                <a onclick="switchAuth('signupBox')">Create Account</a>
+            </div>
+        </div>
+
+        <!-- Signup -->
+        <div id="signupBox" class="glass-card hidden">
+            <h3 class="fw-bold text-center mb-4">Create Account</h3>
+            <input type="text" id="signupName" class="form-control mb-3" placeholder="Full Name">
+            <input type="email" id="signupEmail" class="form-control mb-3" placeholder="Email">
+            <input type="password" id="signupPassword" class="form-control mb-3" placeholder="Password">
+            <button class="btn btn-success w-100 fw-bold" onclick="signupUser()">Sign Up</button>
+            <div class="auth-links mt-3">
+                <a onclick="switchAuth('loginBox')">Already have an account?</a>
+            </div>
+        </div>
+
+        <!-- Forgot Password -->
+        <div id="forgotBox" class="glass-card hidden">
+            <h3 class="fw-bold text-center mb-3">Reset Password</h3>
+            <input type="email" id="resetEmail" class="form-control mb-3" placeholder="Enter your registered email">
+            <button class="btn btn-dark w-100 fw-bold" onclick="resetPassword()">Send Reset Link</button>
+            <div class="auth-links mt-3">
+                <a onclick="switchAuth('loginBox')">Back to Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="hidden">
+
+        <header class="hero">
+            <h1 class="fw-bold">Academic Resource Center</h1>
+            <p class="lead">Learn HTML, CSS & JavaScript with structured lessons, videos, and notes.</p>
+        </header>
+
+        <div class="container">
+            <div class="row g-4 mb-5">
+                <div class="col-md-4" onclick="openCourse('html')">
+                    <div class="course-card">
+                        <i class="fab fa-html5 fa-3x text-danger mb-3"></i>
+                        <h5>HTML Fundamentals</h5>
+                        <p class="text-muted">Structure & Tags</p>
+                    </div>
+                </div>
+
+                <div class="col-md-4" onclick="openCourse('css')">
+                    <div class="course-card">
+                        <i class="fab fa-css3-alt fa-3x text-primary mb-3"></i>
+                        <h5>CSS Mastery</h5>
+                        <p class="text-muted">Design & Layout</p>
+                    </div>
+                </div>
+
+                <div class="col-md-4" onclick="openCourse('js')">
+                    <div class="course-card">
+                        <i class="fab fa-js fa-3x text-warning mb-3"></i>
+                        <h5>JavaScript</h5>
+                        <p class="text-muted">Logic & Interactivity</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="contentDisplay" class="hidden">
+                <div class="video-wrapper">
+                    <iframe id="videoPlayer" allowfullscreen></iframe>
+                </div>
+
+                <button class="btn btn-dark w-100 fw-bold mb-3" onclick="toggleNotes()">
+                    <i class="fas fa-book me-2"></i> View Detailed Notes
+                </button>
+
+                <div id="notesContainer" class="notes-container">
+                    <h2 id="notesTitle"></h2>
+                    <div id="notesContent" class="accordion" ></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JS ================= -->
+    <script>
+        /* ---------- Courses Data ---------- */
+        const courses = {
+            html: {
+                title: "HTML – HyperText Markup Language",
+                video: "https://www.youtube.com/embed/qz0aGYrrlhU",
+                notes: [
+                    {
+                        unit: "Introduction",
+                        content: `<p>HTML is the backbone of the web. It structures web pages using tags like <b>&lt;h1&gt;</b>, <b>&lt;p&gt;</b>, <b>&lt;a&gt;</b>, etc.</p>`
+                    },
+                    {
+                        unit: "Basic Tags",
+                        content: `<ul>
+                                    <li>&lt;h1&gt; to &lt;h6&gt; - Headings</li>
+                                    <li>&lt;p&gt; - Paragraphs</li>
+                                    <li>&lt;a href=""&gt; - Links</li>
+                                    <li>&lt;img src="" alt=""&gt; - Images</li>
+                                  </ul>`
+                    },
+                    {
+                        unit: "Forms & Input",
+                        content: `<p>Forms collect data from users. Example:</p>
+                                  <pre>&lt;form&gt;
+    &lt;input type="text" name="username"&gt;
+    &lt;input type="submit"&gt;
+&lt;/form&gt;</pre>`
+                    }
+                ]
+            },
+            css: {
+                title: "CSS – Cascading Style Sheets",
+                video: "https://www.youtube.com/embed/OXGznpKZ_sA",
+                notes: [
+                    {
+                        unit: "Introduction",
+                        content: `<p>CSS controls styling of HTML elements: color, font, spacing, layout.</p>`
+                    },
+                    {
+                        unit: "Selectors",
+                        content: `<ul>
+                                    <li>Element: p { color: red; }</li>
+                                    <li>Class: .box { margin: 10px; }</li>
+                                    <li>ID: #header { font-size: 20px; }</li>
+                                  </ul>`
+                    },
+                    {
+                        unit: "Box Model",
+                        content: `<p>Every element is a box with <b>margin</b>, <b>border</b>, <b>padding</b>, and <b>content</b>.</p>`
+                    }
+                ]
+            },
+            js: {
+                title: "JavaScript – Client Side Scripting",
+                video: "https://www.youtube.com/embed/W6NZfCO5SIk",
+                notes: [
+                    {
+                        unit: "Introduction",
+                        content: `<p>JavaScript adds interactivity: alerts, forms validation, DOM manipulation.</p>`
+                    },
+                    {
+                        unit: "Variables & Data",
+                        content: `<pre>let name = "John";
+const PI = 3.14;
+var age = 25;</pre>`
+                    },
+                    {
+                        unit: "Functions",
+                        content: `<pre>function greet(name){
+    alert("Hello " + name);
+}</pre>`
+                    },
+                    {
+                        unit: "DOM Manipulation",
+                        content: `<p>Change HTML dynamically:</p>
+                                 <pre>document.getElementById("demo").innerText = "Hello World";</pre>`
+                    }
+                ]
+            }
+        };
+
+        /* ---------- Auth Functions ---------- */
+        function switchAuth(id) {
+            ["loginBox", "signupBox", "forgotBox"].forEach(box => document.getElementById(box).classList.add("hidden"));
+            document.getElementById(id).classList.remove("hidden");
+        }
+
+        function loginUser() {
+            const email = loginEmail.value;
+            if (email.includes("@")) {
+                localStorage.setItem("loggedIn", "true");
+                localStorage.setItem("user", email.split("@")[0]);
+                location.reload();
+            } else alert("Enter a valid email!");
+        }
+
+        function signupUser() {
+            if (signupName.value && signupEmail.value.includes("@")) {
+                localStorage.setItem("loggedIn", "true");
+                localStorage.setItem("user", signupName.value);
+                location.reload();
+            } else alert("Fill all details correctly!");
+        }
+
+        function resetPassword() {
+            alert("Password reset link sent!");
+            switchAuth("loginBox");
+        }
+
+        function logoutUser() {
+            localStorage.clear();
+            location.reload();
+        }
+
+        /* ---------- Dashboard Functions ---------- */
+        function openCourse(key) {
+            const c = courses[key];
+            contentDisplay.classList.remove("hidden");
+            videoPlayer.src = c.video;
+            notesTitle.innerText = c.title;
+
+            // Render Accordion Notes
+            notesContent.innerHTML = "";
+            c.notes.forEach((unit, index) => {
+                const card = document.createElement("div");
+                card.className = "accordion-item";
+                card.innerHTML = `
+                    <h2 class="accordion-header" id="heading${index}">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse${index}">
+                            ${unit.unit}
+                        </button>
+                    </h2>
+                    <div id="collapse${index}" class="accordion-collapse collapse">
+                        <div class="accordion-body">${unit.content}</div>
+                    </div>
+                `;
+                notesContent.appendChild(card);
+            });
+
+            notesContainer.style.display = "none";
+        }
+
+        function toggleNotes() {
+            notesContainer.style.display = notesContainer.style.display === "none" ? "block" : "none";
+        }
+
+        window.onload = () => {
+            if (localStorage.getItem("loggedIn") === "true") {
+                authPanel.classList.add("hidden");
+                dashboard.classList.remove("hidden");
+                navUser.classList.remove("hidden");
+                userNameDisplay.innerText = "Welcome, " + localStorage.getItem("user");
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
